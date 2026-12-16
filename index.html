@@ -41,7 +41,7 @@
         let geracao = 0;
         let buscaAtual = null;
         let motorPronto = false;
-        const motor = new Worker("sotckfish-19-lite-single.js");
+        const motor = new Worker("stockfish-19-lite-single.js");
         motor.onmessage = (ev) => {
             const linha = String(ev.data);
             if (linha === "uciok") motor.postMessage("isready");
