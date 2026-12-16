@@ -27,13 +27,30 @@
 <body>
     <h1>Meu Coach de Xadrez</h1>
     <p id="vez"></p>
+    <p id="motor">Motor acordando...</p>
     <div id="tabuleiro"></div>
+    <button id= "novo">Novo jogo</button>
+    <button id="desfazer">Desfazer</button>
     <script type="module">
         import { Chess } from "https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm";
         const tabuleiro = document.getElementById("tabuleiro");
         const jogo = new Chess ();
         let selecionada = null;
         let destinos = [];
+        let pensando = false;
+        let geracao = 0;
+        let buscaAtual = null;
+        let motorPronto = false;
+        const motor = new Worker("sotckfish-19-lite-single.js");
+        motor.onmessage = (ev) => {
+            const linha = String(ev.data);
+            if (linha === "uciok") motor.postMessage("isready");
+            if (linha === "readyok") {
+                mortorPronto = true;
+            document.getElementById("motor").textContent = "Motor pronto ♞";
+            }
+        };
+        motor.postMessage("uci");
         const simbolos = {
           wk: "♔", wq: "♕", wr: "♖", wb: "♗", wn: "♘", wp: "♙",
           bk: "♚", bq: "♛", br: "♜", bb: "♝", bn: "♞", bp: "♟"
