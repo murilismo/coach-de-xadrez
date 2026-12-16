@@ -150,6 +150,30 @@
         desenhar();
     }
 
+    doc.getElementById("novo").addEventListener("click", () => {
+        jogo.reset();
+        geracao++;
+        buscaAtual = null;
+        pensando = false;
+        motor.postMessage("stop");
+        motor.postMessage("ucinewgame");
+        selecionada = null;
+        destinos = [];
+        desenhar();
+    });
+
+    document.getElementById("desfazer").addEventListener("click", () => {
+        if (pensando) return;
+        motor.postMessage("stop");
+        buscaAtual = null;
+        geracao++;
+        jogo.undo();
+        jogo.undo();
+        selecionada = null;
+        destinos = [];
+        desenhar();
+    });
+
     desenhar();
     </script>
 </body>
