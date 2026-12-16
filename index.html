@@ -21,10 +21,12 @@
         .clara { background: #f0d9b5; }
         .escura { background: #b58863; }
         .selecionada { box-shadow: inset 0 0 0 3px #2e7d32; }
+        .destinos { box-shadow: inset 0 0 0 3px #f9a825; cursor: pointer; }
     </style>
 </head>
 <body>
     <h1>Meu Coach de Xadrez</h1>
+    <p id="vez"></p>
     <div id="tabuleiro"></div>
     <script>
         const tabuleiro = document.getElementById("tabuleiro");
@@ -40,6 +42,40 @@
         ];
         let posicao = [...posicaoInicial];
         let selecionada = null;
+        let vez = "brancas";
+        let destinos = [];
+
+        function corDaPeca(peca) {
+          if (["♔","♕","♖","♗","♘","♙"].includes(peca)) return "brancas";
+          if (["♚","♛","♜","♝","♞","♟"].includes(peca)) return "pretas";
+          return null;
+        }
+
+        function movimentosDoPeao(indice) {
+            const linha = Math.floor(indice / 8);
+            const coluna = indice % 8;
+            const cor = corDaPeca(posicao[indice]);
+            const direcao = cor === "brancas" ? 6 : 1;
+            const resultado = [];
+            const linhaFrente = linha + direcao;
+            if (linhaFrente >= 0 && linhaFrente <= 7) {
+                const frente = indice + direcao * 8;
+                if (posicao[frente] === "") {
+                    resultado.push(frente);
+                    if (linha === linhaInicial) {
+                        const frente2 = indice + direcao * 16;
+                        if (posicao[frente2] === "") resultado.push(frente2);
+                    }
+                }
+                for (const desloc of [-1, 1]) {
+                    const colunaAlvo = coluna + desloc;
+                    if (colunaAlvo < 0 || colunaAlvo > 7) continue;
+                    const alvo = indice + direcao * 8 + desloc;
+                    if (posicao[alvo] !== "" && corDaPeca(posicao[alvo]) !== cor) resultado.push(alvo);
+                }
+            }
+            return resultado;
+        }
 
         function desenhar() {
             tabuleiro.innerHTML = "";
@@ -57,11 +93,27 @@
     }
 
     function clicar(indice) {
-        if (posicao[indice] !== "") {
+        if (destinos.includes(indice)) {
+            mover(selecionada, indice);
+            return;
+        }
+        if (posicao[indice] !== "" && corDaPeca(posicao[indice]) === vez) {
             selecionada = indice;
+            destinos = (posicao[indice] === "♙" || posicao[indice] === "♟") ? movimentosDoPeao(indice) : [];
         } else {
             selecionada = null;
+            destinos = [];
         }
+    }
+
+    function mover(de, para) {
+        posicao[para] = posicao[de];
+        posicao[de] = "";
+        if (posicao[para] === "♙" && para < 8) posicao[para] = "♕";
+        if (posicao[para] === "♟" && para >= 56) posicao[para] = "♛";
+        selecionada = null;
+        destinos = [];
+        vez = vez === "brancas" ? "pretas" : "brancas";
         desenhar();
     }
 
