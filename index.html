@@ -46,7 +46,7 @@
             const linha = String(ev.data);
             if (linha === "uciok") motor.postMessage("isready");
             if (linha === "readyok") {
-                mortorPronto = true;
+                motorPronto = true;
             document.getElementById("motor").textContent = "Motor pronto ♞";
             }
         };
