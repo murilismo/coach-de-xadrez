@@ -31,52 +31,28 @@
     <script type="module">
         import { Chess } from "https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm";
         const tabuleiro = document.getElementById("tabuleiro");
-        const posicaoInicial = [
-          "♜","♞","♝","♛","♚","♝","♞","♜",
-          "♟","♟","♟","♟","♟","♟","♟","♟",
-          "","","","","","","","",
-          "","","","","","","","",
-          "","","","","","","","",
-          "","","","","","","","",
-          "♙","♙","♙","♙","♙","♙","♙","♙",
-          "♖","♘","♗","♕","♔","♗","♘","♖"
-        ];
-        let posicao = [...posicaoInicial];
+        const jogo = new Chess ();
         let selecionada = null;
-        let vez = "brancas";
         let destinos = [];
+        const simbolos = {
+          wk: "♔", wq: "♕", wr: "♖", wb: "♗", wn: "♘", wp: "♙",
+          bk: "♚", bq: "♛", br: "♜", bb: "♝", bn: "♞", bp: "♟"
+        };
 
-        function corDaPeca(peca) {
-          if (["♔","♕","♖","♗","♘","♙"].includes(peca)) return "brancas";
-          if (["♚","♛","♜","♝","♞","♟"].includes(peca)) return "pretas";
-          return null;
+        function nomeDaCasa(indice) {
+          return "abcdefgh"[indice % 8] + (8 - Math.floor(indice / 8));
         }
 
-        function movimentosDoPeao(indice) {
-            const linha = Math.floor(indice / 8);
-            const coluna = indice % 8;
-            const cor = corDaPeca(posicao[indice]);
-            const direcao = cor === "brancas" ? -1 : 1;
-            const linhaInicial = cor === "brancas" ? 6 : 1;
-            const resultado = [];
-            const linhaFrente = linha + direcao;
-            if (linhaFrente >= 0 && linhaFrente <= 7) {
-                const frente = indice + direcao * 8;
-                if (posicao[frente] === "") {
-                    resultado.push(frente);
-                    if (linha === linhaInicial) {
-                        const frente2 = indice + direcao * 16;
-                        if (posicao[frente2] === "") resultado.push(frente2);
-                    }
-                }
-                for (const desloc of [-1, 1]) {
-                    const colunaAlvo = coluna + desloc;
-                    if (colunaAlvo < 0 || colunaAlvo > 7) continue;
-                    const alvo = indice + direcao * 8 + desloc;
-                    if (posicao[alvo] !== "" && corDaPeca(posicao[alvo]) !== cor) resultado.push(alvo);
-                }
-            }
-            return resultado;
+        function indiceDaCasa(nome) {
+          return (8 - Number(nome[1])) * 8 + "abcdefgh".indexOf(nome[0]);
+        }
+
+        function textoDaVez() {
+          if (jogo.isCheckmate()) return "Xeque-mate! " + (jogo.turn() === "w" ? "Pretas" : "Brancas") + " vencem 🏆";
+          if (jogo.isStalemate()) return "Empate por afogamento 🤝";
+          if (jogo.isDraw()) return "Empate 🤝";
+          const quem = jogo.turn() === "w" ? "brancas" : "pretas";
+          return "Vez das " + quem + (jogo.inCheck() ? " — xeque!" : "");
         }
 
         function desenhar() {
@@ -86,7 +62,8 @@
                 const casa = document.createElement("div");
                 casa.className = "casa " + ((linha + coluna) % 2 === 0 ? "clara" : "escura");
                 const indice = linha * 8 + coluna;
-                casa.textContent = posicao[indice];
+                const peca = jogo.get(nomeDaCasa(indice));
+                casa.textContent = peca ? simbolos[peca.color + peca.type] : "";
                 if (indice === selecionada) casa.classList.add("selecionada");
                 if (destinos.includes(indice)) casa.classList.add("destino");
                 casa.addEventListener("click", () => clicar(indice));
@@ -97,29 +74,23 @@
 
     function clicar(indice) {
         if (destinos.includes(indice)) {
-            mover(selecionada, indice);
+            jogo.move({ from: nomeDaCasa(selecionada), to: nomeDaCasa(indice), promotion: "q" });
+            selecionada = null;
+            destinos = [];
+            desenhar();
             return;
         }
-        if (posicao[indice] !== "" && corDaPeca(posicao[indice]) === vez) {
+        const casa = nomeDaCasa(indice);
+        const peca = jogo.get(casa);
+        if (peca && peca.color === jogo.turn()) {
             selecionada = indice;
-            destinos = (posicao[indice] === "♙" || posicao[indice] === "♟") ? movimentosDoPeao(indice) : [];
+            destinos = jogo.moves({ square: casa, verbose: true }) .map(m => indiceDaCasa(m.to));
         } else {
             selecionada = null;
             destinos = [];
         }
         desenhar();
-        document.getElementById("vez").textContent = "Vez das " + vez;
-    }
-
-    function mover(de, para) {
-        posicao[para] = posicao[de];
-        posicao[de] = "";
-        if (posicao[para] === "♙" && para < 8) posicao[para] = "♕";
-        if (posicao[para] === "♟" && para >= 56) posicao[para] = "♛";
-        selecionada = null;
-        destinos = [];
-        vez = vez === "brancas" ? "pretas" : "brancas";
-        desenhar();
+        document.getElementById("vez").textContent = textoDaVez();
     }
 
     desenhar();
