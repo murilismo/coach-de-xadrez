@@ -29,19 +29,33 @@
     <script>
         const tabuleiro = document.getElementById("tabuleiro");
         const posicaoInicial = [
-         "♜","♞","♝","♛","♚","♝","♞","♜",
-         "♟","♟","♟","♟","♟","♟","♟","♟",
-         "","","","","","","","",
-         "","","","","","","","",
-         "","","","","","","","",
-         "","","","","","","","",
-         "♙","♙","♙","♙","♙","♙","♙","♙",
-         "♖","♘","♗","♕","♔","♗","♘","♖"
-     ];
-     let posicao = [...posicaoInicial];
-     let selecionada = null;
-     function desenhar() {
-        tabuleiro.innerHTML = "";
+          "♜","♞","♝","♛","♚","♝","♞","♜",
+          "♟","♟","♟","♟","♟","♟","♟","♟",
+          "","","","","","","","",
+          "","","","","","","","",
+          "","","","","","","","",
+          "","","","","","","","",
+          "♙","♙","♙","♙","♙","♙","♙","♙",
+          "♖","♘","♗","♕","♔","♗","♘","♖"
+        ];
+        let posicao = [...posicaoInicial];
+        let selecionada = null;
+
+        function desenhar() {
+            tabuleiro.innerHTML = "";
+            for (let linha = 0; linha < 8; linha++) {
+                for (let coluna = 0; coluna < 8; coluna++) {
+                const casa = document.createElement("div");
+                casa.className = "casa " + ((linha + coluna) % 2 === 0 ? "clara" : "escura");
+                const indice = linha * 8 + coluna;
+                casa.textContent = posicao[indice];
+                if (indice === selecionada) casa.classList.add("selecionada");
+                casa.addEventListener("click", () => clicar(indice));
+                tabuleiro.appendChild(casa);
+            }
+        }
+    }
+
     function clicar(indice) {
         if (posicao[indice] !== "") {
             selecionada = indice;
@@ -50,18 +64,8 @@
         }
         desenhar();
     }
-    
+
     desenhar();
-        for (let linha = 0; linha < 8; linha++) {
-            for (let coluna = 0; coluna < 8; coluna++) {
-                const casa = document.createElement("div");
-                casa.className = "casa " + ((linha + coluna) % 2 === 0 ? "clara" : "escura");
-                const indice = linha * 8 + coluna;
-                casa.textContent = posicaoInicial[indice]
-                tabuleiro.appendChild(casa);
-              }
-            }
-        }
     </script>
 </body>
 </html>
