@@ -11,7 +11,13 @@
             aspect-ratio: 1;
             border: 4px solid #5b3a29;
         }
-        .casa { aspect-ratio: 1; }
+        .casa {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: clamp(20px, 6vw, 40px);
+        }
         .clara { background: #f0d9b5; }
         .escura { background: #b58863; }
     </style>
@@ -21,10 +27,22 @@
     <div id="tabuleiro"></div>
     <script>
         const tabuleiro = document.getElementById("tabuleiro");
+        const posicaoInicial = [
+         "♜","♞","♝","♛","♚","♝","♞","♜",
+         "♟","♟","♟","♟","♟","♟","♟","♟",
+         "","","","","","","","",
+         "","","","","","","","",
+         "","","","","","","","",
+         "","","","","","","","",
+         "♙","♙","♙","♙","♙","♙","♙","♙",
+         "♖","♘","♗","♕","♔","♗","♘","♖"
+     ];
         for (let linha = 0; linha < 8; linha++) {
             for (let coluna = 0; coluna < 8; coluna++) {
                 const casa = document.createElement("div");
                 casa.className = "casa " + ((linha + coluna) % 2 === 0 ? "clara" : "escura");
+                const indice = linha * 8 + coluna;
+                casa.textContent = posicaoInicial[indice]
                 tabuleiro.appendChild(casa);
             }
         }
