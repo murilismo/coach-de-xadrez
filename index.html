@@ -21,7 +21,7 @@
         .clara { background: #f0d9b5; }
         .escura { background: #b58863; }
         .selecionada { box-shadow: inset 0 0 0 3px #2e7d32; }
-        .destinos { box-shadow: inset 0 0 0 3px #f9a825; cursor: pointer; }
+        .destino { box-shadow: inset 0 0 0 3px #f9a825; cursor: pointer; }
     </style>
 </head>
 <body>
@@ -55,7 +55,8 @@
             const linha = Math.floor(indice / 8);
             const coluna = indice % 8;
             const cor = corDaPeca(posicao[indice]);
-            const direcao = cor === "brancas" ? 6 : 1;
+            const direcao = cor === "brancas" ? -1 : 1;
+            const linhaInicial = cor === "brancas" ? 6 : 1;
             const resultado = [];
             const linhaFrente = linha + direcao;
             if (linhaFrente >= 0 && linhaFrente <= 7) {
@@ -86,6 +87,7 @@
                 const indice = linha * 8 + coluna;
                 casa.textContent = posicao[indice];
                 if (indice === selecionada) casa.classList.add("selecionada");
+                if (destinos.includes(indice)) casa.classList.add("destino");
                 casa.addEventListener("click", () => clicar(indice));
                 tabuleiro.appendChild(casa);
             }
@@ -104,6 +106,8 @@
             selecionada = null;
             destinos = [];
         }
+        desenhar();
+        document.getElementById("vez").textContent = "Vez das " + vez;
     }
 
     function mover(de, para) {
