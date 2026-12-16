@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt-BR"
+<head>
+    <meta charset="UTF-8"
+    <title>Coach de Xadrez</title>
+    <style>
+        #tabuleiro {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            width: min(90vw, 480px);
+            aspect-ratio: 1;
+            border: 4px solid #5b3a29;
+        }
+        .casa { aspect-ratio: 1; }
+        .clara { background: #f0d9b5; }
+        .escura { background: #b58863; }
+    </style>
+</head>
+<body>
+    <h1>Meu Coach de Xadrez</h1>
+    <div id="tabuleiro"></div>
+    <script>
+        const tabuleiro = document.getElementById("tabuleito");
+        for (let linha = 0; linha < 8; linha++) {
+            for (let coluna = 0; coluna < 8; coluna++) {
+                const casa = document.createElement("div");
+                casa.className = "casa " + ((linha + coluna) % 2 === 0 ? "clara" : "escura");
+                tabuleiro.appendChild(casa);
+            }
+        }
+    </script>
+</body>
+</html>
