@@ -28,7 +28,8 @@
     <h1>Meu Coach de Xadrez</h1>
     <p id="vez"></p>
     <div id="tabuleiro"></div>
-    <script>
+    <script type="module">
+        import { Chess } from "https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm";
         const tabuleiro = document.getElementById("tabuleiro");
         const posicaoInicial = [
           "♜","♞","♝","♛","♚","♝","♞","♜",
