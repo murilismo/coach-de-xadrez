@@ -47,8 +47,10 @@
             if (linha === "uciok") motor.postMessage("isready");
             if (linha === "readyok") {
                 motorPronto = true;
+                if (jogo.turn() === "b" && !jogo.isGameOver()) pedirLanceDoMotor();
             document.getElementById("motor").textContent = "Motor pronto ♞";
             }
+            tratarLinhaDoMotor(linha);
         };
         motor.postMessage("uci");
         const simbolos = {
@@ -103,6 +105,7 @@
           if (jogo.isCheckmate()) return "Xeque-mate! " + (jogo.turn() === "w" ? "Pretas" : "Brancas") + " vencem 🏆";
           if (jogo.isStalemate()) return "Empate por afogamento 🤝";
           if (jogo.isDraw()) return "Empate 🤝";
+          if (pensando) return "Motor pensando... ♞";
           const quem = jogo.turn() === "w" ? "brancas" : "pretas";
           return "Vez das " + quem + (jogo.inCheck() ? " — xeque!" : "");
         }
@@ -126,11 +129,13 @@
     }
 
     function clicar(indice) {
+        if (pensando || jogo.turn() !== "w") return;
         if (destinos.includes(indice)) {
             jogo.move({ from: nomeDaCasa(selecionada), to: nomeDaCasa(indice), promotion: "q" });
             selecionada = null;
             destinos = [];
             desenhar();
+            pedirLanceDoMotor();
             return;
         }
         const casa = nomeDaCasa(indice);
