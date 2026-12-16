@@ -64,6 +64,41 @@
           return (8 - Number(nome[1])) * 8 + "abcdefgh".indexOf(nome[0]);
         }
 
+        function analisarBestmove(linha) {
+            const partes = linha.trim().split(/\s+/);
+            if (partes[0] !== "bestmove" || !partes[1] === "(none)") return null;
+            const lance = partes[1];
+            return {
+                from: lance.slice(0, 2),
+                to: lance.slice(2, 4),
+                promotion: lance.length > 4 ? lance[4] : undefined,
+            };
+        }
+
+        function pedirLanceDoMotor() {
+            if (!motorPronto || jogo.isGameOver()) return;
+            pensando = true
+            buscaAtual = { tipo: "jogar", token: geracao, vezNaBusca: jogo.turn(), ultimoScore: null };
+            motor.postMessage("position fen " + jogo.fen());
+            motor.postMessage("go depth 12");
+            desenhar ();
+        }
+
+        function tratarLinhaDoMotor (linha) {
+            if (!buscaAtual) return;
+            if (linha.startsWith("bestmove")) {
+                const busca = buscaAtual;
+                buscaAtual = null;
+                if (busca.token !== geracao) return;
+                if (busca.tipo === "jogar") {
+                    const lance = analisarBestmove(linha);
+                    if (lance) jogo.move(lance);
+                    pensando = false;
+                    desenhar();
+                } 
+            }
+        }
+
         function textoDaVez() {
           if (jogo.isCheckmate()) return "Xeque-mate! " + (jogo.turn() === "w" ? "Pretas" : "Brancas") + " vencem 🏆";
           if (jogo.isStalemate()) return "Empate por afogamento 🤝";
