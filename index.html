@@ -36,6 +36,12 @@
         .selo-mitico { background: #b71c1c; color: #fff; }
         .selo-especial { background: #d500f9; color: #fff; }
         .selo-gratuito { background: #2e7d32; color: #fff; }
+        #cartao-aberto { max-width: 520px; margin: 16px auto; padding: 16px; background: #111; border: 3px solid #555; border-radius: 12px; }
+        #cartao-aberto.aberto-lendario { border-color: #d4a017; }
+        #cartao-aberto.aberto-mitico { border-color: #b71c1c; }
+        #cartao-aberto.aberto-especial { border-color: #d500f9; }
+        #cartao-aberto.aberto-gratuiro { border-color: #2e7d32; }
+        #aberto-candidatura { font-style: italic; }
     </style>
 </head>
 <body>
@@ -239,7 +245,7 @@
         document.getElementById("aberto-candidatura").textContent = "\u201c" + coach.candidatura + "\u201d";
         document.getElementById("aberto-contrato").textContent = "Contrato: " + coach.contrato;
         document.getElementById("aberto-teto").textContent = "Teto: " + coach.teto;
-        aberto.className = "aberto-" + coach.classe.toLowerCase().normalize("NFD").replace(/[\u0300-\u036fj]/g, "");
+        aberto.className = "aberto-" + coach.classe.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
         aberto.hidden = false;
     }
     document.getElementById("fechar-cartao").addEventListener("click", () => {
