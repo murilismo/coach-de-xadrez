@@ -22,11 +22,27 @@
         .escura { background: #b58863; }
         .selecionada { box-shadow: inset 0 0 0 3px #2e7d32; }
         .destino { box-shadow: inset 0 0 0 3px #f9a825; cursor: pointer; }
+        [hidden] {display: none !important; }
+        input {color: #111; }
+        body { background: #000; color: #eee; font-family: sans-serif; text-align: center; }
+        #menu-inicial button { display: block; margin: 16px auto; padding: 14px 28px; font-size: 20px; background: #111; color: #eee; border: 2px solid #555; border-radius: 10px; cursor: pointer; }
+        #menu-inicial button:hover { border-color: #fff; }
     </style>
 </head>
 <body>
-    <h1>Meu Coach de Xadrez</h1>
-    <section id="criacao">
+    <section id="menu-inicial">
+        <h1>Coach de Xadrez</h1>
+        <button id="botao-vaga">Interessados na vaga</button>
+        <button id="botao-criar">Criar meu Coach</button>
+    </section>
+
+    <section id="secao-vaga" hidden>
+        <h2>Interessados na vaga</h2>
+        <p>Em breve: os dez coaches oficiais.</p>
+        <button id="voltar-vaga">Voltar</button>
+    </section>
+
+    <section id="criacao" hidden>
         <h2>Crie seu Coach</h2>
         <label>Nome do Coach
             <input id="coach-nome" type="text" placeholder="x.: Mestre Coruja">
@@ -34,12 +50,15 @@
         <p>Avatar</p>
         <div id="avatares">
         </div>
+        <button id="voltar-criar">Voltar</button>
     </section>
+    <section id="secao-jogo" hidden></section>
     <p id="vez"></p>
     <p id="motor">Motor acordando...</p>
     <div id="tabuleiro"></div>
     <button id= "novo">Novo jogo</button>
     <button id="desfazer">Desfazer</button>
+    </section>
     <script type="module">
         import { Chess } from "https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm";
         const tabuleiro = document.getElementById("tabuleiro");
@@ -182,6 +201,22 @@
         destinos = [];
         desenhar();
     });
+
+    const menuInicial = document.getElementById("menu-inicial");
+    const secaoVaga = document.getElementById("secao-vaga");
+    const secaoCriar = document.getElementById("criacao");
+
+    function mostrar(secao) {
+        menuInicial.hidden = true;
+        secaoVaga.hidden = true;
+        secaoCriar.hidden = true;
+        secao.hidden = false.
+    }
+
+    document.getElementById("botao-vaga").addEventListener("click", () => mostrar(secaoVaga));
+    document.getElementById("botao-criar").addEventListener("click", () => mostrar(secaoCriar));
+    document.getElementById("voltar-vaga").addEventListener("click", () => mostrar(menuInicial));
+    document.getElementById("voltar-criar").addEventListener("click", () => mostrar(menuInicial))
 
     desenhar();
     </script>
