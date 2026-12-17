@@ -23,10 +23,19 @@
         .selecionada { box-shadow: inset 0 0 0 3px #2e7d32; }
         .destino { box-shadow: inset 0 0 0 3px #f9a825; cursor: pointer; }
         [hidden] {display: none !important; }
+        .cartao-coach { display: block; width: min(90vw, 420px); margin: 10px auto; padding: 12px; background: #111; color: #eee; border: 2px solid #555; border-radius: 10px; cursor: pointer; }
         input {color: #111; }
         body { background: #000; color: #eee; font-family: sans-serif; text-align: center; }
         #menu-inicial button { display: block; margin: 16px auto; padding: 14px 28px; font-size: 20px; background: #111; color: #eee; border: 2px solid #555; border-radius: 10px; cursor: pointer; }
         #menu-inicial button:hover { border-color: #fff; }
+        #galeria {display: grid-template-columns; repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; max-width: 900px; margin: 16px auto; padding: 0 12px; }
+        .cartao-coach { background: #111; border: 2px solid #555; border-radius: 10px; padding: 14px; }
+        .cartao-coach h3 { margin: 8px 0 4px; }
+        .selo { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 13px; font-weight: bold; margin-left: 8px; }
+        .selo-lendario { background: linear-gradient(135deg, #ffe27a, #d4a017); color: #3a2a00; }
+        .selo-mitico { background: #b71c1c; color: #fff; }
+        .selo-especial { background: #d500f9; color: #fff; }
+        .selo-gratuito { background: #2e7d32; color: #fff; }
     </style>
 </head>
 <body>
@@ -38,7 +47,7 @@
 
     <section id="secao-vaga" hidden>
         <h2>Interessados na vaga</h2>
-        <p>Em breve: os dez coaches oficiais.</p>
+        <div id="galeria"></div>
         <button id="voltar-vaga">Voltar</button>
     </section>
 
@@ -201,6 +210,35 @@
         destinos = [];
         desenhar();
     });
+
+    const COACHES_OFICIAIS = [
+        { id: "ao-zhulong", nome: "Ao Zhulong", titulo: "A Tocha que Faz o Dia", classe: "Lendário", teto: 3190 },
+        { id: "curupira", nome: "Curupira", titulo: "O Defensor da Mata", classe: "Mítico", teto: 2900 },
+        { id: "saci", nome: "Saci", titulo: "O Arteiro", classe: "Mítico", teto: 2800 },
+        { id: "garrosh-pe-vermelho", nome: "Garrosh Pé-Vermelho", titulo: "O General Órquico", classe: "Especial", teto: 2600 },
+        { id: "mestre-vicente", nome: "Mestre Vicente", titulo: "Lenda do Boteco e cabra da peste", classe: "Gratuito", teto: 2400 },
+        { id: "frida", nome: "Frida", titulo: "Educadora do Povo", classe: "Gratuito", teto: 2400 },
+        { id: "modelo-nmn0n4m3", nome: "Modelo NMN0n4m3", titulo: "Alta Performance", classe: "Gratuito", teto: 2300 },
+        { id: "dartagnan-lumiere", nome: "D'artagnan Lumiere", titulo: "O Duelista Aristocrata", classe: "Gratuito", teto: 2200 },
+        { id: "polina-fiodorovna", nome: "Polina Fiodorovna", titulo: "A Babushka", classe: "Gratuito", teto: 1200 },
+        { id: "johnny-smith", nome: "Johnny Smith", titulo: "O Atleta frustrado", classe: "Gratuito", teto: 900 }
+    ];
+
+    function desenharGaleria() {
+        const galeria = document.getElementById("galeria");
+        galeria.innerHTML = "";
+        for (const coach of COACHES_OFICIAIS) {
+            const cartao = document.createElement("button");
+            cartao.className = "cartao-coach";
+            cartao.textContent = coach.nome + " - " + coach.titulo + " (teto " + coach.teto + ")";
+            const selo = document.createElement("span");
+            selo.className = "selo selo-" + coach.classe.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+            selo.textContent = coach.classe;
+            cartao.appendChild(selo);
+            galeria.appendChild(cartao);
+        }
+    }
+    desenharGaleria();
 
     const menuInicial = document.getElementById("menu-inicial");
     const secaoVaga = document.getElementById("secao-vaga");
