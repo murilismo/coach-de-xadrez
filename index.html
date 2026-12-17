@@ -232,6 +232,20 @@
         { id: "johnny-smith", nome: "Johnny Smith", titulo: "O Atleta frustrado", classe: "Gratuito", teto: 900, candidatura: "É, eu ensino xadrez. Não é minha paixão nem nada, mas eu manjo. Enfim, paga aí que a gente joga.", contrato: "50 dólares/mês. Até eu arrumar um trabalho de verdade." }
     ];
 
+    function abrirCartao(coach) {
+        const aberto = document.getElementById("cartao-aberto");
+        document.getElementById("aberto-nome").textContent = coach.nome;
+        document.getElementById("aberto-titulo").textContent = coach.titulo + " . " + coach.classe;
+        document.getElementById("aberto-candidatura").textContent = "\u201c" + coach.candidatura + "\u201d";
+        document.getElementById("aberto-contrato").textContent = "Contrato: " + coach.contrato;
+        document.getElementById("aberto-teto").textContent = "Teto: " + coach.teto;
+        aberto.className = "aberto-" + coach.classe.toLowerCase().normalize("NFD").replace(/[\u0300-\u036fj]/g, "");
+        aberto.hidden = false;
+    }
+    document.getElementById("fechar=cartap").addEventListener("click", () => {
+        document.getElementById("cartao-aberto").hidden = true;
+    });
+
     function desenharGaleria() {
         const galeria = document.getElementById("galeria");
         galeria.innerHTML = "";
@@ -243,6 +257,7 @@
             selo.className = "selo selo-" + coach.classe.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
             selo.textContent = coach.classe;
             cartao.appendChild(selo);
+            cartao.addEventListener("click", () => abrirCartao(coach));
             galeria.appendChild(cartao);
         }
     }
