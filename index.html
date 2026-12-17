@@ -258,7 +258,16 @@
         for (const coach of COACHES_OFICIAIS) {
             const cartao = document.createElement("button");
             cartao.className = "cartao-coach";
-            cartao.textContent = coach.nome + " - " + coach.titulo + " (teto " + coach.teto + ")";
+            const foto = document.createElement("img");
+            foto.className = "foto-coach";
+            foto.src = coach.imagem;
+            foto.alt = coach.nome;
+            foto.loading = "lazy";
+            cartao.appendChild(foto);
+            const nome = document.createElement("span");
+            nome.className = "nome-coach";
+            nome.textContent = coach.nome + " - " + coach.titulo + " (teto " + coach.teto + ")";
+            cartao.appendChild(nome);
             const selo = document.createElement("span");
             selo.className = "selo selo-" + coach.classe.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
             selo.textContent = coach.classe;
