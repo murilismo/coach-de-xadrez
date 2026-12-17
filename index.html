@@ -42,6 +42,10 @@
         #cartao-aberto.aberto-especial { border-color: #d500f9; }
         #cartao-aberto.aberto-gratuiro { border-color: #2e7d32; }
         #aberto-candidatura { font-style: italic; }
+        .foto-coach { display: block; width: 100%; aspect-ratio: 9 / 16; object-fit: contain; background: #000; border-radius: 8px; }
+        .nome-coach { display: block; margin-top: 8px; }
+        .cartao-coach .selo { margin: 8px 0 0; }
+        #aberto-foto { display: block; width: 100%; max-height: 420px; object-fit: contain; background: #000; border-radius: 8px; }
     </style>
 </head>
 <body>
@@ -55,6 +59,7 @@
         <h2>Interessados na vaga</h2>
         <div id="galeria"></div>
         <section id="cartao-aberto" hidden>
+            <img id="aberto-foto" alt="">
             <h3 id="aberto-nome"></h3>
             <p id="aberto-titulo"></p>
             <p id="aberto-candidatura"></p>
@@ -240,6 +245,9 @@
 
     function abrirCartao(coach) {
         const aberto = document.getElementById("cartao-aberto");
+        const fotoAberta = document.getElementById("aberto-foto");
+        fotoAberta.src = coach.imagem;
+        fotoAberta.alt = coach.nome;
         document.getElementById("aberto-nome").textContent = coach.nome;
         document.getElementById("aberto-titulo").textContent = coach.titulo + " . " + coach.classe;
         document.getElementById("aberto-candidatura").textContent = "\u201c" + coach.candidatura + "\u201d";
