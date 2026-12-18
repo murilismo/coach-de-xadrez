@@ -59,6 +59,8 @@
         .nome-coach { font-size: 17px; font-weight: 700; }
         #aberto-candidatura, #aberto-contrato, #aberto-teto { font-family: Inter, system-ui, sans-serif; line-height: 1.5; }
         .casa { font-family: "Segoe UI Symbol", "Noto Sans Symbols2", "DejaVu Sans", sans-serif; }
+        .peca-branca { color: #fff; -webkit-text-stroke: 1px rgba(0,0,0, .55); text-shadow: 0 1px 2px rgba(0,0,0, .85), 0 0 3px rgba(0,0,0, .65); }
+        .peca-preta { color: #151515; text-shadow: 0 1px 1px rgba(255,255,255, .4); }
     </style>
 </head>
 <body>
@@ -192,6 +194,7 @@
                 const indice = linha * 8 + coluna;
                 const peca = jogo.get(nomeDaCasa(indice));
                 casa.textContent = peca ? simbolos[peca.color + peca.type] : "";
+                if (peca) casa.classList.add(peca.colo === "w" ? "peca-branca" : "peca-preta");
                 if (indice === selecionada) casa.classList.add("selecionada");
                 if (destinos.includes(indice)) casa.classList.add("destino");
                 casa.addEventListener("click", () => clicar(indice));
