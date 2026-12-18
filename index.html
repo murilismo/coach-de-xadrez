@@ -50,6 +50,8 @@
         .nome-coach { display: block; margin-top: 8px; }
         .cartao-coach .selo { margin: 8px 0 0; }
         #aberto-foto { display: block; width: 100%; max-height: 420px; object-fit: contain; background: #000; border-radius: 8px; }
+        #contratar-coach:disabled { opacity: 0.5; cursor: default; }
+        #coach-foto-no-jogo { display: block; width: 84px; aspect-ratio: 9 / 16; object-fit: contain; background: #000; border-radius: 8px; margin: 12px auto 4px; }
         h1, h2, h3, .nome-coach, #aberto-nome, #menu-inicial button, .selo { font-family: "Pixelify Sans", system-ui, sans-serif; }
         h1 { font-size: 34px; letter-spacing: 1px; }
         h2 { font-size: 26px; }
@@ -75,6 +77,7 @@
             <p id="aberto-candidatura"></p>
             <p id="aberto-contrato"></p>
             <p id="aberto-teto"></p>
+            <button id="contratar-coach">Contratar</button>
             <button id="fechar-cartao">Fechar</button>
         </section>
         <button id="voltar-vaga">Voltar</button>
@@ -91,11 +94,14 @@
         <button id="voltar-criar">Voltar</button>
     </section>
     <section id="secao-jogo" hidden>
+        <img id="coach-foto-no-jogo" alt="">
+        <h2 id="coach-no-jogo"></h2>
     <p id="vez"></p>
     <p id="motor">Motor acordando...</p>
     <div id="tabuleiro"></div>
     <button id= "novo">Novo jogo</button>
     <button id="desfazer">Desfazer</button>
+    <button id="trocar-coach">Trocar de coach</button>
     </section>
     <script type="module">
         import { Chess } from "https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm";
@@ -253,7 +259,19 @@
         { id: "johnny-smith", nome: "Johnny Smith", titulo: "O Atleta frustrado", classe: "Gratuito", teto: 900, candidatura: "É, eu ensino xadrez. Não é minha paixão nem nada, mas eu manjo. Enfim, paga aí que a gente joga.", contrato: "50 dólares/mês. Até eu arrumar um trabalho de verdade.", imagem: "assets/coaches/johnny-smith.jpg" }
     ];
 
+    let coachAberto = null;
+    let coachContratado = null;
+
     function abrirCartao(coach) {
+        coachAberto = coach;
+        const botaoContratar = document.getElementById("contratar-coach");
+        if (coach.classe === "Gratuito") {
+            botaoContratar.disabled = false;
+            botaoContratar.textContent = "Contratar " + coach.nome;
+        } else {
+            botaoContratar.disabled = true;
+            botaoContratar.textContent = "Contratação em breve";
+        }
         const aberto = document.getElementById("cartao-aberto");
         const fotoAberta = document.getElementById("aberto-foto");
         fotoAberta.src = coach.imagem;
@@ -299,11 +317,13 @@
     const menuInicial = document.getElementById("menu-inicial");
     const secaoVaga = document.getElementById("secao-vaga");
     const secaoCriar = document.getElementById("criacao");
+    const secaoJogo = document.getElementById("secao-jogo");
 
     function mostrar(secao) {
         menuInicial.hidden = true;
         secaoVaga.hidden = true;
         secaoCriar.hidden = true;
+        secaoJogo.hidden = true;
         secao.hidden = false;
     }
 
@@ -311,6 +331,18 @@
     document.getElementById("botao-criar").addEventListener("click", () => mostrar(secaoCriar));
     document.getElementById("voltar-vaga").addEventListener("click", () => mostrar(menuInicial));
     document.getElementById("voltar-criar").addEventListener("click", () => mostrar(menuInicial))
+
+    function contratar(coach) {
+        if (!coach || coach.classe !== "Gratuito") return;
+        coach.Contratado = coach;
+        document.getElementById("coach-no-jogo").textContent = coach.nome + " - " + coach.titulo;
+        const fotoNoJogo = document.getElementById("coach-foto-no-jogo");
+        fotoNoJogo.src = coach.imagem;
+        fotoNoJogo.alt = coach.nome;
+    }
+
+    document.getElementById("contratar-coach").addEventListener("click", () => contratar(coachAberto));
+    document.getElementById("trocar-coach").addEventListener("click", () => mostrar(secaoVaga));
 
     desenhar();
     </script>
