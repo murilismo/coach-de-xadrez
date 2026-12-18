@@ -334,11 +334,12 @@
 
     function contratar(coach) {
         if (!coach || coach.classe !== "Gratuito") return;
-        coach.Contratado = coach;
+        coachContratado = coach;
         document.getElementById("coach-no-jogo").textContent = coach.nome + " - " + coach.titulo;
         const fotoNoJogo = document.getElementById("coach-foto-no-jogo");
         fotoNoJogo.src = coach.imagem;
         fotoNoJogo.alt = coach.nome;
+        mostrar(secaoJogo);
     }
 
     document.getElementById("contratar-coach").addEventListener("click", () => contratar(coachAberto));
