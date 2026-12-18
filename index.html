@@ -332,9 +332,12 @@
     document.getElementById("voltar-vaga").addEventListener("click", () => mostrar(menuInicial));
     document.getElementById("voltar-criar").addEventListener("click", () => mostrar(menuInicial))
 
+    const CHAVE_COACH_CONTRATADO = "coach-contratado-id";
+
     function contratar(coach) {
         if (!coach || coach.classe !== "Gratuito") return;
         coachContratado = coach;
+        try { localStorage.setItem(CHAVE_COACH_CONTRATADO, coach.id); } catch (e) {}
         document.getElementById("coach-no-jogo").textContent = coach.nome + " - " + coach.titulo;
         const fotoNoJogo = document.getElementById("coach-foto-no-jogo");
         fotoNoJogo.src = coach.imagem;
@@ -342,10 +345,20 @@
         mostrar(secaoJogo);
     }
 
+    function lerContratoGuardado() {
+        try {
+            const id = localStorage.getItem(CHAVE_COACH_CONTRATADO);
+            return COACHES_OFICIAIS.find((c) => c.id === id && c.classe === "Gratuito") || null;
+        } catch (e) { return null; }
+    }
+
     document.getElementById("contratar-coach").addEventListener("click", () => contratar(coachAberto));
     document.getElementById("trocar-coach").addEventListener("click", () => mostrar(secaoVaga));
 
     desenhar();
+
+    const contratoGuardado = lerContratoGuardado();
+    if (contratoGuardado) contratar(contratoGuardado);
     </script>
 </body>
 </html>
