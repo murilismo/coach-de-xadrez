@@ -194,7 +194,7 @@
                 const indice = linha * 8 + coluna;
                 const peca = jogo.get(nomeDaCasa(indice));
                 casa.textContent = peca ? simbolos[peca.color + peca.type] : "";
-                if (peca) casa.classList.add(peca.colo === "w" ? "peca-branca" : "peca-preta");
+                if (peca) casa.classList.add(peca.color === "w" ? "peca-branca" : "peca-preta");
                 if (indice === selecionada) casa.classList.add("selecionada");
                 if (destinos.includes(indice)) casa.classList.add("destino");
                 casa.addEventListener("click", () => clicar(indice));
