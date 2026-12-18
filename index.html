@@ -29,7 +29,7 @@
         [hidden] {display: none !important; }
         .cartao-coach { width: 100%; margin: 0; padding: 12px; font-size: 16px; background: #111; color: #eee; border: 2px solid #555; border-radius: 10px; cursor: pointer; }
         input {color: #111; }
-        body { background: #000; color: #eee; font-family: sans-serif; text-align: center; }
+        body { background: #000; color: #eee; font-family: Inter, system-ui, sans-serif; text-align: center; }
         #menu-inicial button { display: block; margin: 16px auto; padding: 14px 28px; font-size: 20px; background: #111; color: #eee; border: 2px solid #555; border-radius: 10px; cursor: pointer; }
         #menu-inicial button:hover { border-color: #fff; }
         #galeria {display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; max-width: 900px; margin: 16px auto; padding: 0 12px; }
@@ -50,6 +50,12 @@
         .nome-coach { display: block; margin-top: 8px; }
         .cartao-coach .selo { margin: 8px 0 0; }
         #aberto-foto { display: block; width: 100%; max-height: 420px; object-fit: contain; background: #000; border-radius: 8px; }
+        h1, h2, h3, .nome-coach, #aberto-nome, #menu-inicial button, .selo { font-family: "Pixelify Sans", system-ui, sans-serif; }
+        h1 { font-size: 34px; letter-spacing: 1px; }
+        h2 { font-size: 26px; }
+        .nome-coach { font-size: 17px; font-weight: 700; }
+        #aberto-candidatura, #aberto-contrato, #aberto-teto { font-family: Inter, system-ui, sans-serif; line-height: 1.5; }
+        .casa { font-family: "Segoe UI Symbol", "Noto Sans Symbols2", "DejaVu Sans", sans-serif; }
     </style>
 </head>
 <body>
