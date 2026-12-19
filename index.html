@@ -179,7 +179,7 @@
             return {
                 multipv: Number(partes[iMulti + 1]),
                 profundidade: iDepth >= 0 ? Number(partes[iDepth + 1]) : 0,
-                mate: tipo === "cp" ? valor : null,
+                mate: tipo === "mate" ? valor : null,
                 cp: tipo === "cp" ? valor : (valor > 0 ? 100000 : -100000),
                 lanceUci: partes[iPv + 1],
             };
@@ -198,7 +198,7 @@
         function pedirLanceDoMotor() {
             if (!motorPronto || jogo.isGameOver()) return;
             pensando = true
-            const perfil = perfilDoCoach
+            const perfil = perfilDoCoach();
             buscaAtual = { tipo: "jogar", token: geracao, vezNaBusca: jogo.turn(), ultimoScore: null, candidatos: {}, profundidadeCandidatos: 0, janela: perfil.janela };
             desenhar ();
             const tokenRespiro = geracao;
@@ -230,7 +230,7 @@
                 if (busca.tipo === "jogar") {
                     const lanceMotor = analisarBestmove(linha);
                     if (lanceMotor) {
-                        constescolhido = escolherCandidato(busca.candidatos, busca.janela, linha.trim().split(/\s+/)[1]);
+                        const escolhido = escolherCandidato(busca.candidatos, busca.janela, linha.trim().split(/\s+/)[1]);
                         const lance = analisarBestmove("bestmove " + escolhido);
                         if (lance) jogo.move(lance);
                     }
