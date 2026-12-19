@@ -143,7 +143,7 @@
 
         function analisarBestmove(linha) {
             const partes = linha.trim().split(/\s+/);
-            if (partes[0] !== "bestmove" || !partes[1] === "(none)") return null;
+            if (partes[0] !== "bestmove" || !partes[1] || partes[1] === "(none)") return null;
             const lance = partes[1];
             return {
                 from: lance.slice(0, 2),
