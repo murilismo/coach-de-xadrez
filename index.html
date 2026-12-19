@@ -155,28 +155,85 @@
             };
         }
 
+        function perfilDoCoach() {
+            const teto = coachContratado ? coachContratado.teto : 2400
+            if (teto <= 900) return { profundidade: 2, janela: 250 };
+            if (teto <= 1300) return { profundidade: 4, janela: 120 };
+            if (teto <= 2250) return { profundidade: 10, janela: 80 };
+            if (teto <= 2450) return { profundidade: 12, janela: 50 };
+            if (teto <= 2700) return { profundidade: 13, janela: 30 };
+            if (teto <= 2950) return { profundidade: 14, janela: 20 };
+            return { profundidade: 16, janela: 0 };
+        }
+        
+        function analisarInfo(linha) {
+            const partes = linha.trim().split(/\s+/);
+            const iMulti = partes.indexOf("multipv");
+            const iScore = partes.indexOf("score");
+            const iPv = partes.indexOf("pv");
+            const iDepth = partes.indexOf("depth");
+            if (iMulti < 0 || iScore < 0 || iPv < 0 || !partes[iPv + 1]) return null;
+            const tipo = partes[iScore + 1];
+            const valor = Number(partes[iScore + 2]);
+            if (tipo !== "cp" && tipo !== "mate") return null;
+            return {
+                multipv: Number(partes[iMulti + 1]),
+                profundidade: iDepth >= 0 ? Number(partes[iDepth + 1]) : 0,
+                mate: tipo === "cp" ? valor : null,
+                cp: tipo === "cp" ? valor : (valor > 0 ? 100000 : -100000),
+                lanceUci: partes[iPv + 1],
+            };
+        }
+
+        function escolherCandidato(candidatos, janela, lanceDoMotor) {
+            const lista = Object.values(candidatos).sort((a, b) => a.multipv - b.multipv);
+            if (!lista.length) return lanceDoMotor;
+            const melhor = lista[0];
+            if (melhor.mate !== null) return melhor.lanceUci;
+            const dentro = lista.filter(c => c.mate === null && c.cp >= melhor.cp - janela);
+            if (!dentro.length) return melhor.lanceUci;
+            return dentro[Math.floor(Math.random() * dentro.length)].lanceUci;
+        }
+
         function pedirLanceDoMotor() {
             if (!motorPronto || jogo.isGameOver()) return;
             pensando = true
-            buscaAtual = { tipo: "jogar", token: geracao, vezNaBusca: jogo.turn(), ultimoScore: null };
+            const perfil = perfilDoCoach
+            buscaAtual = { tipo: "jogar", token: geracao, vezNaBusca: jogo.turn(), ultimoScore: null, candidatos: {}, profundidadeCandidatos: 0, janela: perfil.janela };
             desenhar ();
             const tokenRespiro = geracao;
             setTimeout(() => {
                 if (tokenRespiro !== geracao) return;
+                motor.postMessage("setoption name MultiPV value 5");
                 motor.postMessage("position fen " + jogo.fen());
-                motor.postMessage("go depth 12");
+                motor.postMessage("go depth " + perfil.profundidade);
             }, 700);
         }
 
         function tratarLinhaDoMotor (linha) {
             if (!buscaAtual) return;
+            if (linha.startsWith("info ")) {
+                const candidato = analisarInfo(linha);
+                if (candidato) {
+                    if (candidato.profundidade > buscaAtual.profundidadeCandidatos) {
+                        buscaAtual.candidatos = {};
+                        buscaAtual.profundidadeCandidatos = candidato.profundidade;
+                    }
+                    buscaAtual.candidatos[candidato.multipv] = candidato;
+                }
+                return;
+            }
             if (linha.startsWith("bestmove")) {
                 const busca = buscaAtual;
                 buscaAtual = null;
                 if (busca.token !== geracao) return;
                 if (busca.tipo === "jogar") {
-                    const lance = analisarBestmove(linha);
-                    if (lance) jogo.move(lance);
+                    const lanceMotor = analisarBestmove(linha);
+                    if (lanceMotor) {
+                        constescolhido = escolherCandidato(busca.candidatos, busca.janela, linha.trim().split(/\s+/)[1]);
+                        const lance = analisarBestmove("bestmove " + escolhido);
+                        if (lance) jogo.move(lance);
+                    }
                     pensando = false;
                     desenhar();
                 } 
