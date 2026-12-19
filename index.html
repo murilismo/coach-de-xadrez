@@ -33,6 +33,8 @@
         .cartao-coach { width: 100%; margin: 0; padding: 12px; font-size: 16px; background: #111; color: #eee; border: 2px solid #555; border-radius: 10px; cursor: pointer; }
         input {color: #111; }
         body { background: #000; color: #eee; font-family: Inter, system-ui, sans-serif; text-align: center; }
+        #capa-arte { display: block; width: min(92vw, 420px); margin: 12px auto; border-radius: 12px; }
+        #botao-comecar { display: block; margin: 16px auto; padding: 14px 28px; font-size: 20px; background: #111; color: #eee; border: 2px solid #555; border-radius: 10px; cursor: pointer; }
         #menu-inicial button { display: block; margin: 16px auto; padding: 14px 28px; font-size: 20px; background: #111; color: #eee; border: 2px solid #555; border-radius: 10px; cursor: pointer; }
         #menu-inicial button:hover { border-color: #fff; }
         #galeria {display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; max-width: 900px; margin: 16px auto; padding: 0 12px; }
@@ -55,7 +57,7 @@
         #aberto-foto { display: block; width: 100%; max-height: 420px; object-fit: contain; background: #000; border-radius: 8px; }
         #contratar-coach:disabled { opacity: 0.5; cursor: default; }
         #coach-foto-no-jogo { display: block; width: 84px; aspect-ratio: 9 / 16; object-fit: contain; background: #000; border-radius: 8px; margin: 12px auto 4px; }
-        h1, h2, h3, .nome-coach, #aberto-nome, #menu-inicial button, .selo { font-family: "Pixelify Sans", system-ui, sans-serif; }
+        h1, h2, h3, .nome-coach, #aberto-nome, #menu-inicial button, #botao-comecar, .selo { font-family: "Pixelify Sans", system-ui, sans-serif; }
         h1 { font-size: 34px; letter-spacing: 1px; }
         h2 { font-size: 26px; }
         .nome-coach { font-size: 17px; font-weight: 700; }
@@ -67,8 +69,13 @@
     </style>
 </head>
 <body>
-    <section id="menu-inicial">
-        <h1>Mestres da Casa</h1>
+    <section id="capa">
+        <img id="capa-arte" src="assets/capa-a-vaga.jpg" alt="Dois cavalos, um branco e um preto, disputando a vaga">
+        <button id="botao-comecar">Começar Minha Jornada</button>
+    </section>
+
+    <section id="menu-inicial" hidden></section>
+        <h1>A Vaga</h1>
         <p>Mestres da Casa</p>
         <button id="botao-vaga">Interessados na vaga</button>
         <button id="botao-criar">Criar meu Coach</button>
