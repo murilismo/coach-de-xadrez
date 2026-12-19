@@ -2,7 +2,8 @@
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <title>Coach de Xadrez</title>
+    <title>A Vaga — Mestres da Casa</title>
+    <link rel="icon" type="image/png" href="assets/icone-a-vaga.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
@@ -67,7 +68,8 @@
 </head>
 <body>
     <section id="menu-inicial">
-        <h1>Coach de Xadrez</h1>
+        <h1>Mestres da Casa</h1>
+        <p>Mestres da Casa</p>
         <button id="botao-vaga">Interessados na vaga</button>
         <button id="botao-criar">Criar meu Coach</button>
     </section>
@@ -400,12 +402,14 @@
     }
     desenharGaleria();
 
+    const secaoCapa = document.getElementById("capa");
     const menuInicial = document.getElementById("menu-inicial");
     const secaoVaga = document.getElementById("secao-vaga");
     const secaoCriar = document.getElementById("criacao");
     const secaoJogo = document.getElementById("secao-jogo");
 
     function mostrar(secao) {
+        secaoCapa.hidden = true;
         menuInicial.hidden = true;
         secaoVaga.hidden = true;
         secaoCriar.hidden = true;
@@ -413,6 +417,7 @@
         secao.hidden = false;
     }
 
+    document.getElementById("botao-comecar").addEventListener("click", () => mostrar(menuInicial));
     document.getElementById("botao-vaga").addEventListener("click", () => mostrar(secaoVaga));
     document.getElementById("botao-criar").addEventListener("click", () => mostrar(secaoCriar));
     document.getElementById("voltar-vaga").addEventListener("click", () => mostrar(menuInicial));
