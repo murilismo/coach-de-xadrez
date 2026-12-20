@@ -231,8 +231,16 @@
         }
 
         function escolherCandidato(candidatos, janela, lanceDoMotor) {
-            const lista = object.values(candidatos).sort((a, b) => a.multipv - b.multipv);
+            const lista = Object.values(candidatos).sort((a, b) => a.multipv - b.multipv);
             if (!lista.length) return lanceDoMotor;
+            const melhor = lista[0];
+            if (melhor.mate !== null) return melhor.lanceUci;
+            const dentro = lista.filter(c => c.mate === null && c.cp >= melhor.cp - janela);
+            if (!dentro.length) return melhor.lanceUci
+            const assinatura = coachContratado && coachContratado.assinatura ? coachContratado.assinatura : "qualquer";
+            const preferidos = preferidosDaAssinatura(dentro, assinatura);
+            const pool = preferidos.length ? preferidos : dentro;
+            return pool[Math.floor(Math.random() * pool.length)].lanceUci;
         }
 
         function pedirLanceDoMotor() {
