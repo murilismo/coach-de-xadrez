@@ -130,6 +130,7 @@
         let destinos = [];
         let pensando = false;
         let geracao = 0;
+        let partidaContada = false;
         let buscaAtual = null;
         let motorPronto = false;
         const motor = new Worker("stockfish-19-lite-single.js");
@@ -261,6 +262,15 @@
             }
         }
 
+        function registrarFimDePartida() {
+            if (partidaContada || !jogo.isGameOver() || !coachContratado) return;
+            partidaContada = true;
+            try {
+                const chave = "a-vaga-partidas-" + coachContratado.id;
+                localStorage.setItem(chave, String((Number(localStorage.getItem(chave)) || 0) + 1));
+            } catch (e) {}
+        }
+
         function textoDaVez() {
           if (jogo.isCheckmate()) return "Xeque-mate! " + (jogo.turn() === "w" ? "Pretas" : "Brancas") + " vencem 🏆";
           if (jogo.isStalemate()) return "Empate por afogamento 🤝";
@@ -302,6 +312,7 @@
                 casa.addEventListener("click", () => clicar(indice));
                 tabuleiro.appendChild(casa);
             }
+            registrarFimDePartida();
             document.getElementById("vez").textContent = textoDaVez();
             desenharLances();
         }
@@ -331,6 +342,7 @@
 
     document.getElementById("novo").addEventListener("click", () => {
         jogo.reset();
+        partidaContada = false;
         geracao++;
         buscaAtual = null;
         pensando = false;
