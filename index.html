@@ -208,14 +208,31 @@
             };
         }
 
+        function classificarLance(uci) {
+            const m = jogo.moves({ verbose: true }).find(x => x.from + x.to + (x.promotion || "") === uci);
+            if (!m) return "outro";
+            if (m.san.includes("+") || m.san.includes("#")) return "xeque";
+            if (m.captured) return "captura";
+            if (m.piece === "p") return "peao";
+            if ((m.piece === "n" || m.piece === "b") && (m.from[1] === "8" || m.from[1] === "1")) return "desenvolvimento";
+            if (m.piece === "k") return "rei";
+            return "peca";
+        }
+
+        function preferidosDaAssinatura(dentro, assinatura) {
+            const porTipo = tipo => dentro.filter(c => classificarLance(c.lanceUci) === tipo);
+            if (assinatura === "preciso" || assinatura === "gentil") return [dentro[0]];
+            if (assinatura === "isca") return porTipo("peao");
+            if (assinatura === "conceito") return dentro.filter(c => classificarLance(c.lanceUci) === "peca" || classificarLance(c.lanceUci) === "desenvolvimento");
+            if (assinatura === "fundamento") return porTipo("desenvolvimento").concat(porTipo("peao"));
+            if (assinatura === "golpe" || assinatura === "ataque") return porTipo("xeque").concat(porTipo("captura"));
+            if (assinatura === "defesa") return porTipo("rei").concat(porTipo("peao"));
+            return dentro;
+        }
+
         function escolherCandidato(candidatos, janela, lanceDoMotor) {
-            const lista = Object.values(candidatos).sort((a, b) => a.multipv - b.multipv);
+            const lista = object.values(candidatos).sort((a, b) => a.multipv - b.multipv);
             if (!lista.length) return lanceDoMotor;
-            const melhor = lista[0];
-            if (melhor.mate !== null) return melhor.lanceUci;
-            const dentro = lista.filter(c => c.mate === null && c.cp >= melhor.cp - janela);
-            if (!dentro.length) return melhor.lanceUci;
-            return dentro[Math.floor(Math.random() * dentro.length)].lanceUci;
         }
 
         function pedirLanceDoMotor() {
@@ -378,16 +395,16 @@
     });
 
     const COACHES_OFICIAIS = [
-        { id: "ao-zhulong", nome: "Ao Zhulong", titulo: "A Tocha que Faz o Dia", classe: "Lendário", teto: 3190, chao: 1400, candidatura: "Eu abri os olhos e o dia nasceu. Eu os fechei e a noite desceu. Cinco mil anos de experiência. Venha, posso lhe mostrar o tabuleiro todo, e o tempo dentro dele.", contrato: "Contratação em breve - valor ainda a decidir.", imagem: "assets/coaches/ao-zhulong.jpg" },
-        { id: "curupira", nome: "Curupira", titulo: "O Defensor da Mata", classe: "Mítico", teto: 2900, chao: 1300, candidatura: "Você entrou na minha mata. Eu conheço cada árvore, cada sombra, cada pegada - inclusive as falsas. Venha, eu te ensino a proteger o que é seu. Mas pise com respeito.", contrato: "Contratação em breve - valor ainda a decidir.", imagem: "assets/coaches/curupira.jpg" },
-        { id: "saci", nome: "Saci", titulo: "O Arteiro", classe: "Mítico", teto: 2800, chao: 1200, candidatura: "Hehehe... Vem cá, vem. Tem um peãozinho dando sopa bem aqui, ó. Não quer não? Tá bom, tá bom... Eu ensino você a não cair nisso. E a fazer os outros caírem.", contrato: "Contratação em breve, valor ainda a decidir.", imagem: "assets/coaches/saci.jpg" },
-        { id: "garrosh-pe-vermelho", nome: "Garrosh Pé-Vermelho", titulo: "O General Órquico", classe: "Especial", teto: 2600, chao: 1200, candidatura: "Eu não ensino você a sobreviver ao tabuleiro. Eu ensino você a tomá-lo. Traga sua coragem - eu trago o exército.", contrato: "Contratação em breve - valor ainda a definir.", imagem: "assets/coaches/garrosh-pe-vermelho.jpg" },
-        { id: "mestre-vicente", nome: "Mestre Vicente", titulo: "Lenda do Boteco e cabra da peste", classe: "Gratuito", teto: 2400, chao: 1100, candidatura: "Se quiser aprender a jogar, entre uma ressaca e outra, eu tô livre. 40 anos de boteco, 30 de xadrez, nenhuma derrota pra sóbrio. Ensino xadrez desde o tempo de vovô, que inventou esse *hic* jogo quando tava assando um bolo de burraio.", contrato: "30 coroas por mês, mais um gole pra agradar Padin Ciço.", imagem: "assets/coaches/mestre-vicente.jpg" },
-        { id: "frida", nome: "Frida", titulo: "Educadora do Povo", classe: "Gratuito", teto: 2400, chao: 1100, candidatura: "Educação transforma. Venha para a Oficina Marighela de Xadrez, no Vidigal. Ninguém fica pra trás. Traga a vontade de aprender, que eu trago o tabuleiro e o método!", contrato: "Sem contrato - basta se registrar no site da ONG.", imagem: "assets/coaches/frida.jpg" },
-        { id: "modelo-nmn0n4m3", nome: "Modelo NMN0n4m3", titulo: "Alta Performance", classe: "Gratuito", teto: 2300, chao: 1200, candidatura: "Fui criado para auxiliar criaturas biológicas. Meu valor é embutido no preço. Atendimento a domicílio. Att, NMN0n4m3.", contrato: "300 tampinhas por mês; a conta de energia é sua.", imagem: "assets/coaches/modelo-nmn0n4m3.jpg" },
-        { id: "dartagnan-lumiere", nome: "D'artagnan Lumiere", titulo: "O Duelista Aristocrata", classe: "Gratuito", teto: 2200, chao: 1100, candidatura: "Ensino a arte do golpe perfeito. A elegância é cortesia da França. Não estranhe se eu prever seu próximo lance, hehehehehe...", contrato: "700 Florins por mês, depositados com antecedência. Sem direito a reembolso.", imagem: "assets/coaches/dartagnan-lumiere.jpg" },
-        { id: "polina-fiodorovna", nome: "Polina Fiodorovna", titulo: "A Babushka", classe: "Gratuito", teto: 1200, chao: 800, candidatura: "Vem, criança... O Winnie não volta mais. Eu passar café para você e fazer borsch, bolo, pão, coisa boa. Aprender xadrez com a babushka, da?", contrato: "Um café e uma visita por semana.", imagem: "assets/coaches/polina-fiodorovna.jpg" },
-        { id: "johnny-smith", nome: "Johnny Smith", titulo: "O Atleta frustrado", classe: "Gratuito", teto: 900, chao: 700, candidatura: "É, eu ensino xadrez. Não é minha paixão nem nada, mas eu manjo. Enfim, paga aí que a gente joga.", contrato: "50 dólares/mês. Até eu arrumar um trabalho de verdade.", imagem: "assets/coaches/johnny-smith.jpg" }
+        { id: "ao-zhulong", nome: "Ao Zhulong", titulo: "A Tocha que Faz o Dia", classe: "Lendário", teto: 3190, chao: 1400, assinatura: "preciso", candidatura: "Eu abri os olhos e o dia nasceu. Eu os fechei e a noite desceu. Cinco mil anos de experiência. Venha, posso lhe mostrar o tabuleiro todo, e o tempo dentro dele.", contrato: "Contratação em breve - valor ainda a decidir.", imagem: "assets/coaches/ao-zhulong.jpg" },
+        { id: "curupira", nome: "Curupira", titulo: "O Defensor da Mata", classe: "Mítico", teto: 2900, chao: 1300, assinatura: "defesa", candidatura: "Você entrou na minha mata. Eu conheço cada árvore, cada sombra, cada pegada - inclusive as falsas. Venha, eu te ensino a proteger o que é seu. Mas pise com respeito.", contrato: "Contratação em breve - valor ainda a decidir.", imagem: "assets/coaches/curupira.jpg" },
+        { id: "saci", nome: "Saci", titulo: "O Arteiro", classe: "Mítico", teto: 2800, chao: 1200, assinatura: "isca", candidatura: "Hehehe... Vem cá, vem. Tem um peãozinho dando sopa bem aqui, ó. Não quer não? Tá bom, tá bom... Eu ensino você a não cair nisso. E a fazer os outros caírem.", contrato: "Contratação em breve, valor ainda a decidir.", imagem: "assets/coaches/saci.jpg" },
+        { id: "garrosh-pe-vermelho", nome: "Garrosh Pé-Vermelho", titulo: "O General Órquico", classe: "Especial", teto: 2600, chao: 1200, assinatura: "ataque", candidatura: "Eu não ensino você a sobreviver ao tabuleiro. Eu ensino você a tomá-lo. Traga sua coragem - eu trago o exército.", contrato: "Contratação em breve - valor ainda a definir.", imagem: "assets/coaches/garrosh-pe-vermelho.jpg" },
+        { id: "mestre-vicente", nome: "Mestre Vicente", titulo: "Lenda do Boteco e cabra da peste", classe: "Gratuito", teto: 2400, chao: 1100, assinatura: "conceito", candidatura: "Se quiser aprender a jogar, entre uma ressaca e outra, eu tô livre. 40 anos de boteco, 30 de xadrez, nenhuma derrota pra sóbrio. Ensino xadrez desde o tempo de vovô, que inventou esse *hic* jogo quando tava assando um bolo de burraio.", contrato: "30 coroas por mês, mais um gole pra agradar Padin Ciço.", imagem: "assets/coaches/mestre-vicente.jpg" },
+        { id: "frida", nome: "Frida", titulo: "Educadora do Povo", classe: "Gratuito", teto: 2400, chao: 1100, assinatura: "fundamento", candidatura: "Educação transforma. Venha para a Oficina Marighela de Xadrez, no Vidigal. Ninguém fica pra trás. Traga a vontade de aprender, que eu trago o tabuleiro e o método!", contrato: "Sem contrato - basta se registrar no site da ONG.", imagem: "assets/coaches/frida.jpg" },
+        { id: "modelo-nmn0n4m3", nome: "Modelo NMN0n4m3", titulo: "Alta Performance", classe: "Gratuito", teto: 2300, chao: 1200, assinatura: "preciso", candidatura: "Fui criado para auxiliar criaturas biológicas. Meu valor é embutido no preço. Atendimento a domicílio. Att, NMN0n4m3.", contrato: "300 tampinhas por mês; a conta de energia é sua.", imagem: "assets/coaches/modelo-nmn0n4m3.jpg" },
+        { id: "dartagnan-lumiere", nome: "D'artagnan Lumiere", titulo: "O Duelista Aristocrata", classe: "Gratuito", teto: 2200, chao: 1100, assinatura: "golpe", candidatura: "Ensino a arte do golpe perfeito. A elegância é cortesia da França. Não estranhe se eu prever seu próximo lance, hehehehehe...", contrato: "700 Florins por mês, depositados com antecedência. Sem direito a reembolso.", imagem: "assets/coaches/dartagnan-lumiere.jpg" },
+        { id: "polina-fiodorovna", nome: "Polina Fiodorovna", titulo: "A Babushka", classe: "Gratuito", teto: 1200, chao: 800, assinatura: "gentil", candidatura: "Vem, criança... O Winnie não volta mais. Eu passar café para você e fazer borsch, bolo, pão, coisa boa. Aprender xadrez com a babushka, da?", contrato: "Um café e uma visita por semana.", imagem: "assets/coaches/polina-fiodorovna.jpg" },
+        { id: "johnny-smith", nome: "Johnny Smith", titulo: "O Atleta frustrado", classe: "Gratuito", teto: 900, chao: 700, assinatura: "qualquer", candidatura: "É, eu ensino xadrez. Não é minha paixão nem nada, mas eu manjo. Enfim, paga aí que a gente joga.", contrato: "50 dólares/mês. Até eu arrumar um trabalho de verdade.", imagem: "assets/coaches/johnny-smith.jpg" }
     ];
 
     let coachAberto = null;
