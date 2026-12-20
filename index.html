@@ -116,6 +116,7 @@
         <h2 id="coach-no-jogo"></h2>
     <p id="vez"></p>
     <p id="motor">Motor acordando...</p>
+    <p id="jornada"></p>
     <div id="tabuleiro"></div>
     <ol id="lista-lances"></ol>
     <button id= "novo">Novo jogo</button>
@@ -169,15 +170,15 @@
             };
         }
 
-        function partidasComCoach () {
+        function vitoriasComCoach () {
             if (!coachContratado) return 0;
-            try { return Number(localStorage.getItem("a-vaga-partidas-" + coachContratado.id)) || 0; } catch (e) { return 0; }
+            try { return Number(localStorage.getItem("a-vaga-vitorias-" + coachContratado.id)) || 0; } catch (e) { return 0; }
         }
 
         function perfilDoCoach() {
             const teto = coachContratado ? coachContratado.teto : 2400
             const chao = coachContratado && coachContratado.chao ? coachContratado.chao : teto;
-            const progresso = Math.min(1, partidasComCoach() / 12);
+            const progresso = Math.min(1, vitoriasComCoach() / 8);
             const forcaEfetiva = Math.round(chao + (teto - chao) * progresso);
             if (forcaEfetiva <= 900) return { profundidade: 2, janela: 250 };
             if (forcaEfetiva <= 1300) return { profundidade: 4, janela: 120 };
@@ -265,10 +266,20 @@
         function registrarFimDePartida() {
             if (partidaContada || !jogo.isGameOver() || !coachContratado) return;
             partidaContada = true;
+            const alunoVenceu = jogo.isCheckmate() && jogo.turn() === "b";
+            if (!alunoVenceu) return;
             try {
-                const chave = "a-vaga-partidas-" + coachContratado.id;
+                const chave = "a-vaga-vitorias-" + coachContratado.id;
                 localStorage.setItem(chave, String((Number(localStorage.getItem(chave)) || 0) + 1));
             } catch (e) {}
+        }
+
+        function textoDaJornada() {
+            if (!coachContratado) return "";
+            const teto = coachContratado.teto;
+            const chao = coachContratado.chao ? coachContratado.chao : teto;
+            const forca = Math.round(chao + (teto - chao) * Math.min(1, vitoriasComCoach() / 8));
+            return "Partidas ganhas contra " + coachContratado.nome + ": " + vitoriasComCoach() + " (força atual " + forca + ")";
         }
 
         function textoDaVez() {
@@ -314,6 +325,7 @@
             }
             registrarFimDePartida();
             document.getElementById("vez").textContent = textoDaVez();
+            document.getElementById("jornada").textContent = textoDaJornada();
             desenharLances();
         }
     }
